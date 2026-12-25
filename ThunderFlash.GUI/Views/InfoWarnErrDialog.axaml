@@ -1,0 +1,28 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ThunderFlash.GUI.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        x:Class="ThunderFlash.GUI.Views.InfoWarnErrDialog"
+        x:DataType="vm:MainViewModel"
+        Icon="/Assets/ThunderFlash.ico"
+        Title="ThunderFlash"
+		SizeToContent="WidthAndHeight">
+
+    <StackPanel>
+		<StackPanel Orientation="Horizontal">
+			<Image Name="Icon" Width="64" Height="64" />
+				   
+			<TextBlock Name="Text" Text="" FontSize="15" TextWrapping="Wrap" MaxWidth="600"/>
+		</StackPanel>
+
+		<StackPanel Orientation="Horizontal">
+			<Button Name="OKButton" Content="OK" Click="OnOK"  IsDefault="True" FontSize="20" />
+			<Button Name="CancelButton" Content="Cancel" Click="OnCancel" FontSize="20" />
+        </StackPanel>
+		
+		
+	</StackPanel>
+
+</Window>

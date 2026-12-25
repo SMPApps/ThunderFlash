@@ -1,0 +1,60 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ThunderFlash.GUI.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        x:Class="ThunderFlash.GUI.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Icon="/Assets/ThunderFlash.ico"
+        Title="ThunderFlash"
+		SizeToContent="WidthAndHeight">
+
+    <Design.DataContext>
+        <!-- This only sets the DataContext for the previewer in an IDE,
+             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
+        <vm:MainViewModel />
+    </Design.DataContext>
+
+    <Grid Margin="10" RowSpacing="10" ColumnDefinitions="Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
+	
+		<StackPanel Margin="10" Orientation="Horizontal" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2">
+			<Image Source="avares://ThunderFlash/Assets/ThunderFlash.png" Width="80" Height="80" />
+			<TextBlock Text="ThunderFlash" FontSize="40"/>
+		</StackPanel>
+		
+		
+		<StackPanel Margin="10" Orientation="Horizontal" Grid.Row="1" Grid.Column="0">
+			<Image Source="avares://ThunderFlash/Assets/device.png" Width="50" Height="50" />
+			<TextBlock Text="Select device:" FontSize="18" />
+		</StackPanel>
+
+		<ListBox Margin="10" ItemsSource="{Binding avaibleDevices}" SelectedItem="{Binding SelectedDevice}" SelectionMode="Single" Grid.Row="2" Grid.Column="0" FontSize="17" />
+		
+		<StackPanel Margin="10" Orientation="Horizontal" Grid.Row="1" Grid.Column="1" >
+			<Image Source="avares://ThunderFlash/Assets/deviceImage.png" Width="50" Height="50" />
+			<TextBlock Text="Choose image:" FontSize="18" />
+		</StackPanel>
+		<Button Content="{Binding ImagePathName, TargetNullValue='...'}" Margin="10" Grid.Row="2" Grid.Column="1" Command="{Binding chooseImagePath}" FontSize="17" />
+		
+		
+		<Button Margin="10" HorizontalAlignment="Center" Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3" Command="{Binding flash}" IsEnabled="{Binding !IsFlashing}">
+			<StackPanel Orientation="Horizontal">
+				<Image Source="avares://ThunderFlash/Assets/flash.png" Width="40" Height="40" />
+				<TextBlock Text="Flash!" FontSize="20" />
+			</StackPanel>
+		</Button>
+		
+		<ToggleSwitch Content="" IsChecked="{Binding DarkMode}" OnContent="Dark mode" OffContent="Light mode" Grid.Row="4" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="10" FontSize="15"/>
+		
+		<Button Grid.Row="5" Grid.Column="2" Command="{Binding ShowAboutProgram}">
+			<StackPanel Orientation="Horizontal">
+				<Image Source="avares://ThunderFlash/Assets/info.png" Width="30" Height="30" />
+				<TextBlock Text="About Program..." FontSize="15" />
+			</StackPanel>
+		</Button>
+		
+		
+	</Grid>
+
+</Window>

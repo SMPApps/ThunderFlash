@@ -1,0 +1,38 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ThunderFlash.GUI.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        x:Class="ThunderFlash.GUI.Views.AboutProgramDialog"
+        x:DataType="vm:MainViewModel"
+        Icon="/Assets/ThunderFlash.ico"
+        Title="ThunderFlash"
+		Width="500"
+		Height="700"
+		CanResize="False"
+		WindowStartupLocation="CenterOwner">
+
+    <StackPanel>
+		<StackPanel Margin="10" Orientation="Horizontal" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2">
+			<Image Source="avares://ThunderFlash/Assets/ThunderFlash.png" Width="80" Height="80" />
+			<TextBlock Text="ThunderFlash" FontSize="40"/>
+		</StackPanel>
+		
+		<TextBlock Margin="10" Name="Version" Text="1.0.0" FontSize="30"/>
+		
+		<StackPanel Margin="10" Orientation="Horizontal" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2">
+			<TextBlock Margin="10" Name="Author" Text="1.0.0" FontSize="20"/>
+			<TextBlock Margin="10" Name="Copyright" Text="© 2026 (MIT License) All rights reserved." FontSize="20"/>		
+		</StackPanel>
+		
+				
+		<HyperlinkButton FontSize="20" Content="GitHub repository" Click="OnOpenRepoURL" HorizontalAlignment="Center" />
+
+		<TextBlock Name="Description" Text="" FontSize="20" TextWrapping="Wrap" MaxWidth="490"/>
+		
+		<TextBlock Name="Libs" Text="" FontSize="20" TextWrapping="Wrap" MaxWidth="490"/>
+		
+	</StackPanel>
+
+</Window>
