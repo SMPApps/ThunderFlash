@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Text;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Threading;
@@ -11,8 +12,8 @@ using CommunityToolkit.Mvvm.Input;
 using Avalonia;
 using Avalonia.Threading;
 using Avalonia.Controls.ApplicationLifetimes;
-using Avalonia.Platform.Storage;
 using Avalonia.Styling;
+using Avalonia.Platform.Storage;
 
 
 namespace ThunderFlash.GUI.ViewModels;
@@ -20,6 +21,11 @@ namespace ThunderFlash.GUI.ViewModels;
 
 public partial class MainViewModel : ViewModelBase
 {
+	
+	//For Linux file-dialog
+	[DllImport("libc", SetLastError = true)]
+	private static extern long getxattr(string path, string name, byte[] value, ulong size);
+	
 	//Timer for auto-refreshing list of avaible devices
 	private DispatcherTimer? timer;
 	
@@ -132,23 +138,44 @@ public partial class MainViewModel : ViewModelBase
 	public async Task chooseImagePath()
 	{
 		if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-        {
+		{
+			string? filePath = null;
+			
 			var toplevel = desktop.MainWindow;
-			
-			var files = await toplevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+			if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
 			{
-				Title = "ThunderFlash - choose image path",
-				AllowMultiple = false,
-				FileTypeFilter = new[] {DeviceImages}
-			});
 			
-			if (files != null && files.Count >= 1)
-			{
-				ImagePath = files[0].Path.LocalPath;
-				ImagePathName = Path.GetFileName(ImagePath);
+				
+				var files = await toplevel.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+				{
+					Title = "ThunderFlash - choose image path",
+					AllowMultiple = false,
+					FileTypeFilter = new[] {DeviceImages}
+				});
+				
+				if (files != null && files.Count >= 1)
+				{
+					filePath = files[0].TryGetLocalPath() ?? files[0].Path.LocalPath;
+				}
 			}
+			else
+			{
+				var fileDialog = new ThunderFlash.GUI.Views.FileDialog(ThunderFlash.Core.ImageStream.SUPPORTED_FORMATS);
+				filePath =  await fileDialog.ShowDialog<string?>(toplevel);
+			}
+			
+			if (filePath == null)
+			{
+				return;
+			}
+			
+			ImagePath = filePath;
+			ImagePathName = Path.GetFileName(ImagePath);
 		}
+		
 	}
+	
+	
 	
 	public async Task flash()
 	{
@@ -219,7 +246,7 @@ public partial class MainViewModel : ViewModelBase
         {
 			var toplevel = desktop.MainWindow;
 			var passwordDialog = new ThunderFlash.GUI.Views.PasswordDialog(text);
-			return await passwordDialog.ShowDialog<string>(toplevel);
+			return await passwordDialog.ShowDialog<string?>(toplevel);
 		}
 		return null;
 	}

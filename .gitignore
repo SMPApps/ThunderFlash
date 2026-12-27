@@ -488,8 +488,13 @@ $RECYCLE.BIN/
 
 #Publish directory
 /ThunderFlash.Publish/
+/snap/
 
 #Automation scripts
 *.py
 *.bat
 *.sh
+
+#Installers
+*.snap
+*.iss
