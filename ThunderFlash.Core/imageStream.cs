@@ -5,6 +5,9 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Runtime.InteropServices;
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Headers;
 using SharpCompress.Compressors.BZip2;
 using SharpCompress.Compressors.Xz;
 using SharpCompress.Readers;
@@ -29,6 +32,163 @@ public class PasswordRequiredException : Exception
 		: base(msg, innerException)
 	{
 	}
+}
+
+
+
+public class WebStream : Stream
+{
+	private HttpClient httpClient;
+    private string url;
+    private int bufferSize;
+    private byte[] buffer;
+
+    private long length;
+    private bool canSeek;
+    private long position;
+
+    private long bufferStart = -1;
+    private int bufferCount = 0;
+	
+	
+	public override bool CanRead => true;
+    public override bool CanSeek => canSeek;
+    public override bool CanWrite => false;
+    public override long Length => length;
+	
+	public override long Position
+    {
+        get => position;
+        set => Seek(value, SeekOrigin.Begin);
+    }
+	
+	public override long Seek(long offset, SeekOrigin origin)
+    {
+        if (!this.CanSeek)
+            throw new Exception("HTTP Range is not supported by server");
+
+        long newPosition = origin switch
+        {
+            SeekOrigin.Begin => offset,
+            SeekOrigin.Current => position + offset,
+            SeekOrigin.End => length + offset,
+            _ => throw new ArgumentOutOfRangeException(nameof(origin))
+        };
+
+        if (newPosition < 0 || newPosition > length)
+            throw new Exception("File position out of range");
+
+        position = newPosition;
+        return position;
+    }
+
+    public override int Read(byte[] buffer, int offset, int count)
+    {
+        if (position >= length || count == 0)
+            return 0;
+
+        int totalBytesRead = 0;
+
+        while (count > 0 && position < length)
+        {
+            if (position < bufferStart || position >= bufferStart + bufferCount)
+            {
+                FillBuffer(position);
+            }
+
+            int bufferOffset = (int)(position - bufferStart);
+            int availableInBuffer = bufferCount - bufferOffset;
+            int bytesToCopy = Math.Min(count, availableInBuffer);
+
+            Buffer.BlockCopy(this.buffer, bufferOffset, buffer, offset, bytesToCopy);
+
+            position += bytesToCopy;
+            offset += bytesToCopy;
+            count -= bytesToCopy;
+            totalBytesRead += bytesToCopy;
+        }
+
+        return totalBytesRead;
+    }
+	
+	public override void Flush() { }
+    public override void SetLength(long value) => throw new NotSupportedException();
+    public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+	
+	public WebStream(string url, int bufferSize)
+    {
+		this.httpClient = new HttpClient();
+		this.httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("ThunderFlash/"+ThunderFlash.Core.AboutProgram.AppVersion);
+
+        this.url = url;
+        this.bufferSize = bufferSize;
+        this.buffer = new byte[bufferSize];
+		
+		Init();
+    }
+	
+	
+	private void Init()
+	{
+		using var request = new HttpRequestMessage(HttpMethod.Get, this.url);
+		request.Headers.Range = new RangeHeaderValue(0,0);
+		
+		using var response = this.httpClient.Send(request, HttpCompletionOption.ResponseHeadersRead);
+		response.EnsureSuccessStatusCode();
+		
+		if (response.StatusCode == HttpStatusCode.PartialContent && response.Content.Headers.ContentRange?.Length != null)
+        {
+            this.length = response.Content.Headers.ContentRange.Length.Value;
+            this.canSeek = true;
+        }
+        else if (response.Content.Headers.ContentLength.HasValue)
+        {
+            this.length = response.Content.Headers.ContentLength.Value;
+            this.canSeek = false;
+        }
+        else
+        {
+            throw new Exception("Server didn't return image size");
+        }
+	}
+	
+	private void FillBuffer(long startPosition)
+    {
+        long endPosition = Math.Min(startPosition + bufferSize - 1, length - 1);
+
+        using var request = new HttpRequestMessage(HttpMethod.Get, url);
+        request.Headers.Range = new RangeHeaderValue(startPosition, endPosition);
+
+        using var response = httpClient.Send(request, HttpCompletionOption.ResponseHeadersRead);
+        response.EnsureSuccessStatusCode();
+
+        using var networkStream = response.Content.ReadAsStream();
+
+        int totalRead = 0;
+        int expectedBytes = (int)(endPosition - startPosition + 1);
+
+        while (totalRead < expectedBytes)
+        {
+            int read = networkStream.Read(buffer, totalRead, expectedBytes - totalRead);
+            if (read == 0) break;
+            totalRead += read;
+        }
+
+        bufferStart = startPosition;
+        bufferCount = totalRead;
+    }
+	
+	
+	protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            this.httpClient?.Dispose();
+        }
+        base.Dispose(disposing);
+    }
+	
 }
 
 

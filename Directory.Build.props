@@ -8,7 +8,7 @@
 	<PackageReadmeFile>README.md</PackageReadmeFile>
 	
 	<ShortDescription>Simple multi-platform disk flasher</ShortDescription>
-	<Description>ThunderFlash is simple multi-platform app that flashes raw disks images into physical devices.</Description>
+	<Description>ThunderFlash is simple multi-platform app that flashes raw disk images into physical devices.</Description>
 	
 	<UsedLibs>
 Used technologies and libraries:
