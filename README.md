@@ -2,6 +2,9 @@
 
 ThunderFlash is simple multi-platform app that flashes raw disks images into physical devices. 
 
+## Screenshots
+![Flashing](Screenshots/flashing.png)
+
 ## Features
 - Multi-platform: Windows and Linux
 - GUI and CLI interface
@@ -42,6 +45,48 @@ sudo snap connect thunderflash:home
 sudo snap connect thunderflash:hardware-observe
 sudo snap connect thunderflash:mount-observe
 ```
+
+### Building from source
+Requirements:
+ - git
+ - dotnet
+ 
+> [!WARNING]
+> Dev branch includes unreleased version that may be unstable and broken. If you want to build stable version, build only from main branch.
+
+ - Clone repository:
+```
+git clone https://github.com/SMPApps/ThunderFlash
+```
+ - Build projects ThunderFlash.GUI and ThunderFlash.CLI
+```
+dotnet publish -c Release -r [win/linux]-x64 --self-contained true -p:PublishSingleFile=true -o ./publish/[win/linux]-x64
+```
+ - Rename ThunderFlash.GUI main executable to thunderflashgui[.exe] and copy all build files to one folder.
+ - Make sure ThunderFlash.CLI main exetublane name is thunderflash[.exe]
+
+
+## Usage
+
+### Gui
+ - Launch app
+ - Select device from devices list on the left of window
+ - Click "..." and choose device image path
+ - Click FLash button, accept warnings, and give app admin/root permissions
+
+
+### CLI
+Terminal/Bash:
+```
+thunderflash flash --devicePath [deviceRealPath] --imagePath [imagePath]
+```
+
+ - deviceRealPath - real path of device (on Windows \\.\PHYSICALDRIVEX, on Linux /dev/sdx), you can get it from command
+```
+thunderflash list-devices
+```
+
+ - imagePath - path to device image
 
 
 ## License

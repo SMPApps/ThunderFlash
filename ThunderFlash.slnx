@@ -1,5 +1,5 @@
 <Solution>
   <Project Path="ThunderFlash.GUI/ThunderFlash.GUI.csproj" />
-  <Project Path="ThunderFlash.CLI/ThunderFlash.CLI.csproj" />
+  <Project Path="ThunderFlash.CLI/ThunderFlash.Cli.csproj" />
   <Project Path="ThunderFlash.Core/ThunderFlash.Core.csproj" />
 </Solution>
