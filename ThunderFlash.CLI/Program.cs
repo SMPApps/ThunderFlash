@@ -26,6 +26,11 @@ public class FlashOptions
 	
 }
 
+[Verb("info", HelpText="About Program")]
+public class InfoOptions
+{
+}
+
 class Program
 {
 	
@@ -47,9 +52,10 @@ class Program
 			args = args.Skip(2).ToArray();
 		}
 		
-		Parser.Default.ParseArguments<ListDevicesOptions, FlashOptions>(args)
+		Parser.Default.ParseArguments<ListDevicesOptions, FlashOptions, InfoOptions>(args)
 		.WithParsed<ListDevicesOptions>(options => listDevices(options))
-		.WithParsed<FlashOptions>(options => Flash.flashImageToDevice(options, fromGUI, pipeName));
+		.WithParsed<FlashOptions>(options => Flash.flashImageToDevice(options, fromGUI, pipeName))
+		.WithParsed<InfoOptions>(options => showAboutProgram(options));
 	}
 	
 	static void listDevices(ListDevicesOptions options)
@@ -58,6 +64,15 @@ class Program
 		{
 			Console.WriteLine(devicePath.Path+" "+devicePath.ToString());
 		}
+	}
+	
+	static void showAboutProgram(InfoOptions options)
+	{
+		Console.WriteLine("ThunderFlash "+ThunderFlash.Core.AboutProgram.AppVersion.ToString());
+		Console.WriteLine(ThunderFlash.Core.AboutProgram.AppAuthor+" "+ThunderFlash.Core.AboutProgram.AppCopyright);
+		Console.WriteLine("GitHub repository: "+ThunderFlash.Core.AboutProgram.RepoUrl);
+		Console.WriteLine(ThunderFlash.Core.AboutProgram.AppDescription);
+		Console.WriteLine(ThunderFlash.Core.AboutProgram.AppLibs);
 	}
 	
 }

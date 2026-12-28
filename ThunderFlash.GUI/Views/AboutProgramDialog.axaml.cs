@@ -5,9 +5,7 @@ using Avalonia.Threading;
 using Avalonia.Interactivity;
 using System;
 using System.Threading;
-using System.Reflection;
 using System.Linq;
-
 
 namespace ThunderFlash.GUI.Views;
 
@@ -18,38 +16,17 @@ public partial class AboutProgramDialog : Window
     {
         InitializeComponent();
 		
-		var assembly = Assembly.GetEntryAssembly() ?? Assembly.GetExecutingAssembly();
-   
-		string _projVersion = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
-		string AppVersion = _projVersion?.Split('+')[0] ?? assembly.GetName().Version?.ToString(3) ?? "1.0.0";
-		
-		string AppAuthor = assembly.GetCustomAttribute<AssemblyCompanyAttribute>()?.Company ?? "";
-		
-		string AppCopyright = assembly.GetCustomAttribute<AssemblyCopyrightAttribute>()?.Copyright ?? "© 2026";
-		
-		string AppDescription = "ThunderFlash is simple multi-platform app that flashes raw disks images into physical devices.";
-		
-		string AppLibs = "Used technologies and libraries:\n - C# and .NET\n - Avalonia UI\n - CommunityToolkit.MVVM\n - SharpCompress\n - CommandLineParser";
-		
-		Version.Text = AppVersion;
-		Author.Text = AppAuthor;
-		Copyright.Text = AppCopyright;
-		Description.Text = AppDescription;
-		Libs.Text = AppLibs;
-		
-		
-		
-		
+		Version.Text = ThunderFlash.Core.AboutProgram.AppVersion;
+		Author.Text = ThunderFlash.Core.AboutProgram.AppAuthor;
+		Copyright.Text = ThunderFlash.Core.AboutProgram.AppCopyright;
+		Description.Text = ThunderFlash.Core.AboutProgram.AppDescription;
+		Libs.Text = ThunderFlash.Core.AboutProgram.AppLibs;
 	
 	}
 		
 	public async void OnOpenRepoURL(object sender, RoutedEventArgs args)
 	{
-		var assembly = Assembly.GetEntryAssembly() ?? Assembly.GetExecutingAssembly();
-		
-		string RepoUrl = assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
-                              .FirstOrDefault(m => m.Key == "RepositoryUrl")?.Value 
-                      ?? "https://github.com/SMPApps/ThunderFlash";
+		string RepoUrl = ThunderFlash.Core.AboutProgram.RepoUrl;
 		
 		if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop && desktop.MainWindow is { } mainWindow)
 		{

@@ -28,8 +28,10 @@ Bash:
 sudo snap install thunderflash
 ```
 
+*(You can download installer manually from Releases (https://github.com/SMPApps/ThunderFlash/releases)).*
+
 **Important (Linux permissions):** 
-Due to Snap sandbox security, you need to manually connect the disk access interfaces after installation:
+Due to Snap sandbox security, you may need to manually connect that interfaces after installation:
 Bash:
 ```
 sudo snap connect thunderflash:udisks2

@@ -8,7 +8,6 @@ using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
 using System.Collections.Generic;
 using System.Runtime.Versioning;
-using System.Management;
 
 namespace ThunderFlash.Core;
 

@@ -10,7 +10,6 @@
         Title="ThunderFlash"
 		Width="500"
 		Height="700"
-		CanResize="False"
 		WindowStartupLocation="CenterOwner">
 
     <StackPanel>

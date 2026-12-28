@@ -4,12 +4,12 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
 	<AssemblyName>ThunderFlash</AssemblyName>
-	<ApplicationIcon>Assets\ThunderFlash.ico</ApplicationIcon>
+	<ApplicationIcon>Assets/ThunderFlash.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Models\" />
-    <AvaloniaResource Include="Assets\**" />
+    <Folder Include="Models/" />
+    <AvaloniaResource Include="Assets/**" />
   </ItemGroup>
 
   <ItemGroup>
@@ -27,6 +27,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\ThunderFlash.Core\ThunderFlash.Core.csproj" />
+    <ProjectReference Include="../ThunderFlash.Core/ThunderFlash.Core.csproj" />
   </ItemGroup>
 </Project>
