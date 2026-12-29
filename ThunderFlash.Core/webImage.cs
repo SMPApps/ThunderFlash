@@ -23,12 +23,17 @@ public class WebImage
 			return true;
 		}
 		
-		if (url.StartsWith("http://", StringComparison.OrdinalIgnoreCase)==false && url.StartsWith("https://", StringComparison.OrdinalIgnoreCase)==false)
+		if (!Uri.TryCreate(url, UriKind.Absolute, out var uri))
 		{
 			return false;
 		}
+		if (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)
+		{
+			return false;
+		}
+		string fileName = Path.GetFileName(uri.AbsolutePath);
 		
-		if (ImageStream.SUPPORTED_FORMATS.Any(pattern => FileSystemName.MatchesSimpleExpression(pattern, Path.GetFileName(url), ignoreCase: true))==false)
+		if (ImageStream.SUPPORTED_FORMATS.Any(pattern => FileSystemName.MatchesSimpleExpression(pattern, fileName, ignoreCase: true))==false)
 		{
 			return false;
 		}
@@ -37,19 +42,20 @@ public class WebImage
 	}
 	
 	
-	public static void downloadImageFromURL(string url, string targetPath, IProgress<(int percent, string operation)> progress, CancellationToken cancelToken)
+	public static void DownloadImageFromURL(string url, string targetPath, IProgress<(int percent, string operation)> progress, CancellationToken cancelToken)
 	{
 		using var client = new HttpClient();
 		client.DefaultRequestHeaders.UserAgent.ParseAdd("ThunderFlash/"+AboutProgram.AppVersion);
 		
 		using var request = new HttpRequestMessage(HttpMethod.Get, url);
 		
-		using var response = client.Send(request, HttpCompletionOption.ResponseHeadersRead);
+		progress.Report((0, "Getting information from server..."));
+		using var response = client.Send(request, HttpCompletionOption.ResponseHeadersRead, cancelToken);
 		response.EnsureSuccessStatusCode();
 		
 		long? totalBytes = response.Content.Headers.ContentLength;
 		
-		using var networkStream = response.Content.ReadAsStream();
+		using var networkStream = response.Content.ReadAsStream(cancelToken);
 		using var fileStream = new FileStream(targetPath, FileMode.Create, FileAccess.Write, FileShare.None, bufferSize: 0, options: FileOptions.SequentialScan);
 		
 		byte[] buffer = new byte[81920]; 
