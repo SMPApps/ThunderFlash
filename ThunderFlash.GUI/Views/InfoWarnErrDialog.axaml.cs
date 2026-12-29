@@ -20,8 +20,8 @@ public enum DialogType
 
 public enum DialogButtonResult
 {
-	OK,
-	Cancel
+	Cancel,
+	OK
 }
 
 public partial class InfoWarnErrDialog : Window
