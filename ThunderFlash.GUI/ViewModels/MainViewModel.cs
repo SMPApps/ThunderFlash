@@ -135,7 +135,7 @@ public partial class MainViewModel : ViewModelBase
 	
 
 	
-	public async Task chooseImagePath()
+	public async Task chooseImagePathFromDisc()
 	{
 		if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
 		{
@@ -171,6 +171,17 @@ public partial class MainViewModel : ViewModelBase
 			
 			ImagePath = filePath;
 			ImagePathName = Path.GetFileName(ImagePath);
+		}
+		
+	}
+	
+	public async Task chooseImagePathFromWeb()
+	{
+		if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+		{
+			string? filePath = null;
+			
+			var toplevel = desktop.MainWindow;
 		}
 		
 	}

@@ -16,38 +16,48 @@
         <vm:MainViewModel />
     </Design.DataContext>
 
-    <Grid Margin="10" RowSpacing="10" ColumnDefinitions="Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
-	
+    <Grid Margin="10" RowSpacing="10" ColumnDefinitions="Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+		
 		<StackPanel Margin="10" Orientation="Horizontal" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2">
 			<Image Source="avares://ThunderFlash/Assets/ThunderFlash.png" Width="80" Height="80" />
 			<TextBlock Text="ThunderFlash" FontSize="40"/>
 		</StackPanel>
 		
-		
+		<!-- Devices section-->
 		<StackPanel Margin="10" Orientation="Horizontal" Grid.Row="1" Grid.Column="0">
 			<Image Source="avares://ThunderFlash/Assets/device.png" Width="50" Height="50" />
 			<TextBlock Text="Select device:" FontSize="18" />
 		</StackPanel>
 
-		<ListBox Margin="10" ItemsSource="{Binding avaibleDevices}" SelectedItem="{Binding SelectedDevice}" SelectionMode="Single" Grid.Row="2" Grid.Column="0" FontSize="17" />
+		<ListBox Margin="10" ItemsSource="{Binding avaibleDevices}" SelectedItem="{Binding SelectedDevice}" SelectionMode="Single" Grid.Row="2" Grid.Column="0" Grid.RowSpan="2" FontSize="17" />
 		
+		
+		<!-- Device Image section-->
 		<StackPanel Margin="10" Orientation="Horizontal" Grid.Row="1" Grid.Column="1" >
 			<Image Source="avares://ThunderFlash/Assets/deviceImage.png" Width="50" Height="50" />
-			<TextBlock Text="Choose image:" FontSize="18" />
+			<StackPanel>
+				<TextBlock Text="Device image: " FontSize="18" />
+				<TextBlock Text="{Binding ImagePathName, TargetNullValue='...'}" FontSize="17" FontWeight="Bold" />
+			</StackPanel>
 		</StackPanel>
-		<Button Content="{Binding ImagePathName, TargetNullValue='...'}" Margin="10" Grid.Row="2" Grid.Column="1" Command="{Binding chooseImagePath}" FontSize="17" />
+		
+		<Button Content="Choose from local drives" Margin="5" Grid.Row="2" Grid.Column="1" Command="{Binding chooseImagePathFromDisc}" FontSize="17" />
+		
+		<Button Content="Type a web link" Margin="5" Grid.Row="3" Grid.Column="1" Command="{Binding chooseImagePathFromWeb}" FontSize="17" />
 		
 		
-		<Button Margin="10" HorizontalAlignment="Center" Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3" Command="{Binding flash}" IsEnabled="{Binding !IsFlashing}">
-			<StackPanel Orientation="Horizontal">
+		<!-- Flash! -->
+		<Button Margin="10" HorizontalAlignment="Center" Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="3" Command="{Binding flash}" IsEnabled="{Binding !IsFlashing}" Width="400">
+			<StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
 				<Image Source="avares://ThunderFlash/Assets/flash.png" Width="40" Height="40" />
 				<TextBlock Text="Flash!" FontSize="20" />
 			</StackPanel>
 		</Button>
 		
-		<ToggleSwitch Content="" IsChecked="{Binding DarkMode}" OnContent="Dark mode" OffContent="Light mode" Grid.Row="4" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="10" FontSize="15"/>
+		<!--Settings and about program-->
+		<ToggleSwitch Content="" IsChecked="{Binding DarkMode}" OnContent="Dark mode" OffContent="Light mode" Grid.Row="5" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="10" FontSize="15"/>
 		
-		<Button Grid.Row="5" Grid.Column="2" Command="{Binding ShowAboutProgram}">
+		<Button Grid.Row="6" Grid.Column="2" Command="{Binding ShowAboutProgram}">
 			<StackPanel Orientation="Horizontal">
 				<Image Source="avares://ThunderFlash/Assets/info.png" Width="30" Height="30" />
 				<TextBlock Text="About Program..." FontSize="15" />
