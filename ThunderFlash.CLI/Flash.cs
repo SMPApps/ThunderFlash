@@ -43,13 +43,6 @@ public static class Flash
 			return;
 		}
 		
-
-		if (!File.Exists(options.imagePath))
-		{
-			client.PrintError("Device image file not exist!");
-			return;
-		}
-		
 		List<ThunderFlash.Core.Device> avaibleDevices = ThunderFlash.Core.DeviceTools.listDevices();
 		if (!avaibleDevices.Contains(new ThunderFlash.Core.Device(options.devicePath)))
 		{

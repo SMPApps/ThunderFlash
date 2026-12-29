@@ -48,14 +48,28 @@ public class ImageStream
 	private IReader? archiveReader;
 	private string? password;
 	
+	private bool webMode = false;
+	private string? webTempPath = null;
 	
-	public ImageStream(string imagePath, string? password=null)
+	
+	public ImageStream(string imagePath, IProgress<(int percent, string operation)> progress, CancellationToken cancelToken, string? password=null)
 	{
 		ImagePath = imagePath;
 		
 		this.password = password;
 		
-		baseStream = new FileStream(imagePath, FileMode.Open, FileAccess.Read, FileShare.Read, bufferSize: 1024*1024, FileOptions.SequentialScan);
+		string path = imagePath;
+		if (WebImage.IsUrlValid(imagePath))
+		{
+			this.webMode = true;
+			this.webTempPath = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N")+"_"+Path.GetFileName(imagePath));
+			
+			WebImage.DownloadImageFromURL(imagePath, this.webTempPath, progress, cancelToken);
+			
+			path = webTempPath;
+		}
+		
+		baseStream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, bufferSize: 1024*1024, FileOptions.SequentialScan);
 		
 		LoadMainStream();
 	}
@@ -259,6 +273,20 @@ public class ImageStream
 		if (baseStream!=null)
 		{
 			baseStream.Dispose();
+		}
+		
+		if (this.webMode && this.webTempPath!=null)
+		{
+			try
+			{
+				if (File.Exists(this.webTempPath))
+				{
+					File.Delete(this.webTempPath);
+				}
+			}
+			catch
+			{
+			}
 		}
 	}
 	

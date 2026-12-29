@@ -33,10 +33,9 @@ public class FlashImage
 	
 	public static void flashImageToDevice(string imagePath, Device device, IProgress<(int percent, string operation)> progress, CancellationToken cancelToken, string? imagePassword=null)
 	{
-		
-		if (!File.Exists(imagePath))
+		if (!File.Exists(imagePath) && !WebImage.IsUrlValid(imagePath))
 		{
-			throw new Exception("Device image file not exist!");
+			throw new Exception("Device image not exist!");
 		}
 		
 		List<Device> avaibleDevices = DeviceTools.listDevices();
@@ -51,7 +50,7 @@ public class FlashImage
 		byte[] buffer = new byte[bufferSize];
 		
 		
-		ImageStream imageStream = new ImageStream(imagePath, imagePassword);
+		ImageStream imageStream = new ImageStream(imagePath, progress, cancelToken, imagePassword);
 		
 		if (device.Size < imageStream.TotalBytes)
 		{
