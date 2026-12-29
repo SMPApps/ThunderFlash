@@ -18,20 +18,26 @@ ThunderFlash is simple multi-platform app that flashes raw disks images into phy
 ## Installation
 
 ### Windows (Winget)
+> [!WARNING]
+> Application is still not avaible in store due to waiting for human review.
+
 Terminal:
 ```
 winget install SMPApps.ThunderFlash
 ```
 
-*(You can download installer manually from Releases (https://github.com/SMPApps/ThunderFlash/releases)).*
+*(You can download installer manually from Releases https://github.com/SMPApps/ThunderFlash/releases).*
 
 ### Linux (Snapcraft)
+> [!WARNING]
+> Application is still not avaible in store due to waiting for human review.
+
 Bash:
 ```
 sudo snap install thunderflash
 ```
 
-*(You can download installer manually from Releases (https://github.com/SMPApps/ThunderFlash/releases)).*
+*(You can download installer manually from Releases https://github.com/SMPApps/ThunderFlash/releases).*
 
 **Important (Linux permissions):** 
 Due to Snap sandbox security, you may need to manually connect that interfaces after installation:
