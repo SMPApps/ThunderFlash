@@ -179,9 +179,17 @@ public partial class MainViewModel : ViewModelBase
 	{
 		if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
 		{
-			string? filePath = null;
-			
 			var toplevel = desktop.MainWindow;
+			
+			var urlDialog = new ThunderFlash.GUI.Views.InputDialog("Type device image URL", ThunderFlash.Core.WebImage.IsUrlValid);
+			string? urlPath =  await urlDialog.ShowDialog<string?>(toplevel);
+			
+			if (urlPath != null)
+			{
+				ImagePath = urlPath;
+				ImagePathName = Path.GetFileName(ImagePath);
+			}
+			
 		}
 		
 	}

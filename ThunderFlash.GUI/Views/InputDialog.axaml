@@ -1,0 +1,27 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ThunderFlash.GUI.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        x:Class="ThunderFlash.GUI.Views.InputDialog"
+        x:DataType="vm:MainViewModel"
+        Icon="/Assets/ThunderFlash.ico"
+        Title="ThunderFlash"
+		SizeToContent="WidthAndHeight">
+
+    <StackPanel>
+		<TextBlock Name="Message" Text="" FontSize="20"/>
+		
+		<TextBox Name="TextInput" AcceptsReturn="False" FontSize="18" TextChanged="OnTextInputTextChanged" />
+		
+		<TextBlock Name="Validator" Text="" FontSize="17" Foreground="Red"/>
+		
+		<StackPanel Orientation="Horizontal">
+			<Button Content="OK" Click="OnOK" IsDefault="True" FontSize="14"/>
+			<Button Content="Cancel" Click="OnCancel" IsCancel="True" FontSize="14"/>
+        </StackPanel>
+		
+	</StackPanel>
+
+</Window>
