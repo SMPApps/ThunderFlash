@@ -500,3 +500,7 @@ $RECYCLE.BIN/
 #Installers
 *.snap
 *.iss
+
+#Crash files
+crash.txt
+crash_cli.txt
