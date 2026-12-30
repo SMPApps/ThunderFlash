@@ -45,8 +45,6 @@ public partial class MainViewModel : ViewModelBase
 	private CancellationTokenSource? cancelTokenSource;
 	
 	
-	//Settings
-	public ThunderFlash.Core.SettingsManager settings = new ThunderFlash.Core.SettingsManager();
 	[ObservableProperty]
 	private bool _darkMode = (Application.Current?.ActualThemeVariant == ThemeVariant.Dark);
 	
@@ -59,7 +57,7 @@ public partial class MainViewModel : ViewModelBase
 	
 	public MainViewModel()
 	{
-		this.DarkMode = settings.Settings.darkMode;
+		this.DarkMode = ThunderFlash.Core.SettingsManager.Instance.Settings.darkMode;
 		
 		updateAvaibleDevices();
 		
@@ -85,8 +83,8 @@ public partial class MainViewModel : ViewModelBase
 				
 		
 		this.DarkMode = darkMode;
-		this.settings.Settings.darkMode = this.DarkMode;
-		this.settings.saveSettings();
+		ThunderFlash.Core.SettingsManager.Instance.Settings.darkMode = this.DarkMode;
+		ThunderFlash.Core.SettingsManager.Instance.saveSettings();
 	}
 	
 	
