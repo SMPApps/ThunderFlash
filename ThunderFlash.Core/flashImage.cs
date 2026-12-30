@@ -149,7 +149,12 @@ public class FlashImage
 		imageStream.Reset();
 		devStream = device.prepareDeviceForVerify();
 		
-		bool isOk = VerifyDevice.verifyDevice(imageStream, devStream, bytesWritten, progress, cancelToken);
+		bool isOk = true;
+		if (SettingsManager.Instance.Settings.verifyFlashedDevice)
+		{
+			isOk = VerifyDevice.verifyDevice(imageStream, devStream, bytesWritten, progress, cancelToken);
+		}
+		
 		
 		clear(imageStream, device, devStream);
 		
