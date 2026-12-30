@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Runtime.InteropServices;
 using System.Text.Json;
+using System.ComponentModel.DataAnnotations;
 
 namespace ThunderFlash.Core;
 
@@ -17,15 +18,28 @@ public sealed class GuiOnlyAttribute : Attribute
 
 public class Settings
 {
+	//GUI
 	[GuiOnly]
+	[Display(Name = "Dark mode", GroupName = "GUI Appearance")]
 	public bool darkMode { get; set; } = true;
 	
+	
 	//Flashing
+	[Display(Name = "Verify flashed device after flashing", GroupName = "Flashing")]
 	public bool verifyFlashedDevice { get; set; } = true;
 	
+	
 	//DeviceImage from network
+	[Display(Name = "Verify image from Web after downloading", GroupName = "Network")]
 	public bool verifyWebImage { get; set; } = true;
+	[Display(Name = "Ask user for checksum (some servers don't provides it)", GroupName = "Network")]
 	public bool askForUserForSUM { get; set; } = false;
+	
+	
+	public Settings Copy()
+	{
+		return (Settings)this.MemberwiseClone();
+	}
 }
 
 
@@ -101,6 +115,12 @@ public class SettingsManager
 		{
 		}
 		
+	}
+	
+	
+	public void setSettings(Settings settings)
+	{
+		this.Settings = settings;
 	}
 	
 }

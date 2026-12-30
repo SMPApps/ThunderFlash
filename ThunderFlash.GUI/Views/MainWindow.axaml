@@ -55,9 +55,18 @@
 		</Button>
 		
 		<!--Settings and about program-->
-		<ToggleSwitch Content="" IsChecked="{Binding DarkMode}" OnContent="Dark mode" OffContent="Light mode" Grid.Row="5" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="10" FontSize="15"/>
+		<Button Grid.Row="5" Grid.Column="2" Click="OnShowSettings">
+			<StackPanel Orientation="Horizontal">
+				<Image Source="avares://ThunderFlash/Assets/settings.png" Width="30" Height="30" />
+				<TextBlock Text="Settings" FontSize="15" />
+			</StackPanel>
+		</Button>
 		
-		<Button Grid.Row="6" Grid.Column="2" Command="{Binding ShowAboutProgram}">
+		<!--
+		<ToggleSwitch Content="" IsChecked="{Binding DarkMode}" OnContent="Dark mode" OffContent="Light mode" Grid.Row="5" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="10" FontSize="15"/>
+		-->
+		
+		<Button Grid.Row="6" Grid.Column="2" Click="OnShowAboutProgram">
 			<StackPanel Orientation="Horizontal">
 				<Image Source="avares://ThunderFlash/Assets/info.png" Width="30" Height="30" />
 				<TextBlock Text="About Program..." FontSize="15" />

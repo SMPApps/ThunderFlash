@@ -45,20 +45,12 @@ public partial class MainViewModel : ViewModelBase
 	private CancellationTokenSource? cancelTokenSource;
 	
 	
-	[ObservableProperty]
-	private bool _darkMode = (Application.Current?.ActualThemeVariant == ThemeVariant.Dark);
 	
-	partial void OnDarkModeChanged(bool value)
-	{
-		switchDarkMode(value);
-	}
 	
 	
 	
 	public MainViewModel()
 	{
-		this.DarkMode = ThunderFlash.Core.SettingsManager.Instance.Settings.darkMode;
-		
 		updateAvaibleDevices();
 		
 		//Update every 3 seconds
@@ -71,33 +63,6 @@ public partial class MainViewModel : ViewModelBase
 		
 		timer.Start();
 		
-	}
-	
-	
-	public void switchDarkMode(bool darkMode)
-	{
-		Application.Current.RequestedThemeVariant = 
-            darkMode == false 
-                ? ThemeVariant.Light 
-                : ThemeVariant.Dark;
-				
-		
-		this.DarkMode = darkMode;
-		ThunderFlash.Core.SettingsManager.Instance.Settings.darkMode = this.DarkMode;
-		ThunderFlash.Core.SettingsManager.Instance.saveSettings();
-	}
-	
-	
-	public async Task ShowAboutProgram()
-	{
-		
-		if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-        {
-			var toplevel = desktop.MainWindow;
-			
-			var dialog = new ThunderFlash.GUI.Views.AboutProgramDialog();
-			dialog.Show();
-		}
 	}
 	
 	

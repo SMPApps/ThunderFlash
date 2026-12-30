@@ -1,0 +1,66 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:ThunderFlash.GUI.ViewModels"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        x:Class="ThunderFlash.GUI.Views.SettingsWindow"
+        x:DataType="vm:SettingsViewModel"
+        Icon="/Assets/ThunderFlash.ico"
+        Title="ThunderFlash"
+		SizeToContent="WidthAndHeight">
+
+    <StackPanel>
+		
+		<StackPanel Margin="10" Orientation="Horizontal">
+			<Image Source="avares://ThunderFlash/Assets/settings.png" Width="60" Height="60" />
+			<TextBlock Text="ThunderFlash - Settings" FontSize="30"/>
+		</StackPanel>
+		
+		
+		<ScrollViewer>
+			<ItemsControl ItemsSource="{Binding SettingsGroups}">
+				<ItemsControl.ItemTemplate>
+					<DataTemplate x:DataType="vm:SettingGroupViewModel">
+						<StackPanel Margin="0,0,0,20">
+
+							<TextBlock Text="{Binding GroupName}" FontSize="15" FontWeight="Bold" />
+							
+							<ItemsControl ItemsSource="{Binding Items}">
+								<ItemsControl.ItemTemplate>
+									<DataTemplate x:DataType="vm:SettingItemViewModel">
+										<StackPanel Margin="1" Orientation="Horizontal">
+											<TextBlock Text="{Binding Name}" Margin="1" VerticalAlignment="Center" />
+											
+											<ToggleSwitch IsVisible="{Binding IsBool}" 
+                                                  IsChecked="{Binding Value}" 
+                                                  OnContent="On" OffContent="Off" />
+
+											<TextBox IsVisible="{Binding IsString}" 
+													 Text="{Binding Value}" 
+													 Width="180" />
+
+											<NumericUpDown IsVisible="{Binding IsInt}" 
+														   Value="{Binding Value}" 
+														   Width="120" />
+											
+										</StackPanel>
+									</DataTemplate>
+								</ItemsControl.ItemTemplate>
+							</ItemsControl>
+							
+						</StackPanel>
+					</DataTemplate>
+				</ItemsControl.ItemTemplate>
+			</ItemsControl>
+		</ScrollViewer>
+		
+
+		<StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,10,0,0">
+			<Button Content="Save" Command="{Binding Save}" />
+			<Button Content="Cancel" Command="{Binding Cancel}" />
+		</StackPanel>
+		
+	</StackPanel>
+
+</Window>
