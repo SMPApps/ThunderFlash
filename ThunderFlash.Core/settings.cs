@@ -6,7 +6,7 @@ using System.Collections.ObjectModel;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 
-namespace ThunderFlash.GUI.Models;
+namespace ThunderFlash.Core;
 
 public class Settings
 {

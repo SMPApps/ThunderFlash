@@ -46,7 +46,7 @@ public partial class MainViewModel : ViewModelBase
 	
 	
 	//Settings
-	public ThunderFlash.GUI.Models.SettingsManager settings = new ThunderFlash.GUI.Models.SettingsManager();
+	public ThunderFlash.Core.SettingsManager settings = new ThunderFlash.Core.SettingsManager();
 	[ObservableProperty]
 	private bool _darkMode = (Application.Current?.ActualThemeVariant == ThemeVariant.Dark);
 	
