@@ -18,8 +18,6 @@ ThunderFlash is simple multi-platform app that flashes raw disks images into phy
 ## Installation
 
 ### Windows (Winget)
-> [!WARNING]
-> Application is still not avaible in store due to waiting for human review.
 
 Terminal:
 ```
