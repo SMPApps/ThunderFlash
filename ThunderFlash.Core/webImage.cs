@@ -168,7 +168,7 @@ public class WebImage
 			
 			if (serverHash==null)
 			{
-				if (ThunderFlash.Core.SettingsManager.Instance.Settings.askForUserForCheckSum == false)
+				if (ThunderFlash.Core.SettingsManager.Instance.Settings.askForUserForCheckSum)
 				{
 					serverHash = UserDataManager.Instance.GetData(UserDataType.Text, "Type checksum of this file (check download section of site)");
 				}

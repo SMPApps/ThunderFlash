@@ -68,11 +68,14 @@ public static class Flash
 		});
 		
 		var cancelTokenSource = new CancellationTokenSource();
-		Console.CancelKeyPress += (sender, e) =>
-        {
-            e.Cancel = true; 
-            cancelTokenSource.Cancel(); 
-        };
+		if (fromGUI == false)
+		{
+			Console.CancelKeyPress += (sender, e) =>
+			{
+				e.Cancel = true; 
+				cancelTokenSource.Cancel(); 
+			};
+		}
 		
 		
 		bool error = true;
