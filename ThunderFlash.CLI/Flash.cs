@@ -54,7 +54,7 @@ public static class Flash
 		
 		if (fromGUI == false && !(options.no_warning))
 		{
-			if (client.PrintWarning("Warning! All device data will be lost! Continue? [y/n]: ") == false)
+			if (client.GetWarning("Warning! All device data will be lost! Continue? [y/n]: ") == false)
 			{
 				client.PrintError("Operation canceled by user");
 				return;
@@ -75,47 +75,27 @@ public static class Flash
         };
 		
 		
-		string? imagePassword = null;
-		
 		bool error = true;
 		string errMsg = "";
 		
 		
 		client.StartListenCancel(cancelTokenSource);
 		
-		for (int i=0;i<2;i++)
+		
+		ThunderFlash.Core.UserDataManager.Instance.GetPassword = client.GetPassword;
+		ThunderFlash.Core.UserDataManager.Instance.GetWarning = client.GetWarning;
+		ThunderFlash.Core.UserDataManager.Instance.GetText = client.GetText;
+
+		try
 		{
-			try
-			{
-				ThunderFlash.Core.FlashImage.flashImageToDevice(options.imagePath, new ThunderFlash.Core.Device(options.devicePath), progressHandler, cancelTokenSource.Token, imagePassword);
-				error = false;
-				break;
-			}
-			catch (ThunderFlash.Core.PasswordRequiredException err)
-			{
-				client.StopListenCancel();
-				if (fromGUI == false)
-				{
-					Console.WriteLine("\nArchive password: ");
-				}
-				imagePassword = client.GetPassword();
-				if (fromGUI == false)
-				{
-					Console.Write("\n");
-				}
-				if (imagePassword==null || imagePassword == "") {
-					errMsg = "Operation canceled by user";
-					break;
-				}
-				errMsg = err.Message;
-				client.StartListenCancel(cancelTokenSource);
-			}
-			catch (Exception err)
-			{
-				errMsg = err.Message;
-				break;
-			}
+			ThunderFlash.Core.FlashImage.flashImageToDevice(options.imagePath, new ThunderFlash.Core.Device(options.devicePath), progressHandler, cancelTokenSource.Token);
+			error = false;
 		}
+		catch (Exception err)
+		{
+			errMsg = err.Message;
+		}
+		
 		
 		if (fromGUI == false)
 		{
@@ -123,8 +103,6 @@ public static class Flash
 		}
 		
 		client.StopListenCancel();
-		
-		ThunderFlash.Core.ClearPassword.ClearPasswordMemory(imagePassword);
 		
 		if (error==false)
 		{

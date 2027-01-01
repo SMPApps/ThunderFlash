@@ -11,8 +11,10 @@ public class CliClient : IClient
 	{
 	}
 	
-	public string GetPassword()
+	public string? GetPassword(string text)
 	{
+		Console.WriteLine(text);
+		
 		StringBuilder password = new StringBuilder();
 		
 		ConsoleKeyInfo key;
@@ -36,14 +38,7 @@ public class CliClient : IClient
 		return password.ToString();
 	}
 	
-	public void PrintError(string text)
-	{
-		Console.ForegroundColor = ConsoleColor.Red;
-		Console.WriteLine(text);
-		Console.ResetColor();
-	}
-	
-	public bool PrintWarning(string text)
+	public bool GetWarning(string text)
 	{
 		Console.ForegroundColor = ConsoleColor.Yellow;
 		Console.WriteLine(text);
@@ -52,6 +47,22 @@ public class CliClient : IClient
 		return (Console.ReadLine() == "y");
 		
 	}
+	
+	public string? GetText(string text)
+	{
+		Console.ResetColor();
+		Console.WriteLine(text);
+		return Console.ReadLine();
+	}
+	
+	
+	public void PrintError(string text)
+	{
+		Console.ForegroundColor = ConsoleColor.Red;
+		Console.WriteLine(text);
+		Console.ResetColor();
+	}
+	
 	
 	public void PrintSuccess(string text)
 	{

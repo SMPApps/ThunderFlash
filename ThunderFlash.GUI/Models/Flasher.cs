@@ -16,13 +16,9 @@ namespace ThunderFlash.GUI.Models;
 public class Flasher
 {
 	
-	public Func<string?, Task<string?>>? GetPassword { get; set; }
-	public Func<string?, Task<bool>>? ShowWarning { get; set; }
-	
 	public async Task<(bool error, string errMsg)> flashImageToDevice(string ImagePath, ThunderFlash.Core.Device SelectedDevice, IProgress<(int percent, string operation)> progressHandler, CancellationToken cancelToken)
 	{
 		
-		string? imagePassword = null;
 		bool error=true;
 		string errMsg = "";
 		
@@ -76,17 +72,11 @@ public class Flasher
 						{
 							switch (clientMsg.MsgType)
 							{
-								case MsgType.PasswordRequired:
-									if (GetPassword is not null)
+								case MsgType.UserDataRequired:
+									if (clientMsg.UserData.HasValue)
 									{
-										imagePassword = await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync<string?>(() =>GetPassword("Device Image file is encrypted"));
-										if (imagePassword==null) {
-											procServer.Dispose();
-											errMsg = "Operation canceled by user";
-											end_loop = true;
-											break;
-										}
-										await procServer.Write(new Message(MsgType.Password, null, imagePassword));
+										string? data = await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync<string?>(() => ThunderFlash.Core.UserDataManager.Instance.GetDataAsync(clientMsg.UserData.Value.type, clientMsg.UserData.Value.data));
+										await procServer.Write(new Message(MsgType.UserData, null, (clientMsg.UserData.Value.type, data)));
 									}
 									break;
 								
@@ -108,14 +98,6 @@ public class Flasher
 									error = false;
 									errMsg = clientMsg.Text;
 									end_loop = true;
-									break;
-									
-								case MsgType.Warning:
-									if (ShowWarning is not null)
-									{
-										bool result = await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync<bool>(() => ShowWarning(clientMsg.Text));
-										await procServer.Write(new Message(MsgType.WarningResponse, null, null, null, result));
-									}
 									break;
 									
 							}
@@ -146,36 +128,20 @@ public class Flasher
 		{
 			//On Linux use UDisks2 to get root permissions
 			
-			for (int i=0;i<2;i++)
+			try
 			{
-				try
+				await Task.Run(async () =>
 				{
-					await Task.Run(async () =>
-					{
-						ThunderFlash.Core.FlashImage.flashImageToDevice(ImagePath, SelectedDevice, progressHandler, cancelToken, imagePassword);
-					});
-					error = false;
-					errMsg = "Image flashed into device successfully!";
-					break;
-				}
-				catch (ThunderFlash.Core.PasswordRequiredException err)
-				{
-					imagePassword = await GetPassword("Device Image file is encrypted");
-					if (imagePassword==null) {
-						errMsg = "Operation canceled by user";
-						break;
-					}
-					errMsg = err.Message;
-				}
-				catch (Exception err)
-				{
-					errMsg = err.Message;
-					break;
-				}
+					ThunderFlash.Core.FlashImage.flashImageToDevice(ImagePath, SelectedDevice, progressHandler, cancelToken);
+				});
+				error = false;
+				errMsg = "Image flashed into device successfully!";
+			}
+			catch (Exception err)
+			{
+				errMsg = err.Message;
 			}
 		}
-		
-		ThunderFlash.Core.ClearPassword.ClearPasswordMemory(imagePassword);
 		
 		return (error, errMsg);
 	}

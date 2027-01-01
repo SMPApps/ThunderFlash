@@ -33,7 +33,7 @@ public class Settings
 	[Display(Name = "Verify image from Web before flashing", GroupName = "Network")]
 	public bool verifyWebImage { get; set; } = true;
 	[Display(Name = "Ask user for checksum (some servers don't provides it)", GroupName = "Network")]
-	public bool askForUserForCheckSum { get; set; } = false;
+	public bool askForUserForCheckSum { get; set; } = true;
 	
 	
 	public Settings Copy()

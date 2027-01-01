@@ -15,6 +15,8 @@ using System.Text.RegularExpressions;
 
 namespace ThunderFlash.Core;
 
+
+
 public class WebImage
 {
 	
@@ -161,17 +163,19 @@ public class WebImage
 			
 			progress.Report((0, "Getting checksum from server..."));
 			
+			
 			string? serverHash = getCheckSumFromServer(client, targetUrl, progress, cancelToken);
 			
 			if (serverHash==null)
 			{
 				if (ThunderFlash.Core.SettingsManager.Instance.Settings.askForUserForCheckSum == false)
 				{
-					//TODO: get from user checksum
-					throw new Exception("Cannot get checksum from server!");
-					return;
+					serverHash = UserDataManager.Instance.GetData(UserDataType.Text, "Type checksum of this file (check download section of site)");
 				}
-				
+				if (serverHash==null)
+				{
+					throw new CancelException("Operation canceled by user");
+				}
 			}
 			
 			progress.Report((0, "Verifying downloaded image checksum..."));

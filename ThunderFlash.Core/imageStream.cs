@@ -14,24 +14,6 @@ using SharpCompress.Archives;
 namespace ThunderFlash.Core;
 
 
-public class PasswordRequiredException : Exception
-{
-	public PasswordRequiredException()
-	{
-	}
-	
-	public PasswordRequiredException(string msg)
-		: base(msg)
-	{
-	}
-	
-	public PasswordRequiredException(string msg, Exception innerException)
-		: base(msg, innerException)
-	{
-	}
-}
-
-
 public class ImageStream
 {
 	
@@ -52,11 +34,9 @@ public class ImageStream
 	private string? webTempPath = null;
 	
 	
-	public ImageStream(string imagePath, IProgress<(int percent, string operation)> progress, CancellationToken cancelToken, string? password=null)
+	public ImageStream(string imagePath, IProgress<(int percent, string operation)> progress, CancellationToken cancelToken)
 	{
 		ImagePath = imagePath;
-		
-		this.password = password;
 		
 		string path = imagePath;
 		if (WebImage.IsUrlValid(imagePath))
@@ -93,49 +73,59 @@ public class ImageStream
 				 (header[0] == 0x42 && header[1] == 0x5A && header[2] == 0x68))
 		
         {
-			baseStream.Position = 0;
-			var options = new ReaderOptions
-			{
-				LeaveStreamOpen = true,
-				Password = password,
-			};
-			bool err=false;
-			try
-			{
-				archiveReader =  ReaderFactory.OpenReader(baseStream, options);
-			}
-			catch
-			{
-				err=true;
-			}
-			
-			
 			
 			Stream? firstFile = null;
-			
-			if (archiveReader!=null)
+			for (int i=0;i<2;i++)
 			{
-				while (archiveReader.MoveToNextEntry())
+			
+				baseStream.Position = 0;
+				var options = new ReaderOptions
 				{
-					if (!archiveReader.Entry.IsDirectory)
+					LeaveStreamOpen = true,
+					Password = this.password,
+				};
+				bool err=false;
+				try
+				{
+					archiveReader =  ReaderFactory.OpenReader(baseStream, options);
+				}
+				catch
+				{
+					err=true;
+				}
+
+				
+				if (archiveReader!=null)
+				{
+					while (archiveReader.MoveToNextEntry())
 					{
-						firstFile = archiveReader.OpenEntryStream();
-						break;
+						if (!archiveReader.Entry.IsDirectory)
+						{
+							firstFile = archiveReader.OpenEntryStream();
+							break;
+						}
 					}
 				}
-			}
-			
-			
-			if (firstFile == null)
-			{
-				archiveReader.Dispose();
-				baseStream.Dispose();
-				throw new Exception("No files in archive!");
-			}
-			
-			if (err || password == null && archiveReader.Entry.IsEncrypted)
-			{
-				throw new PasswordRequiredException("Password required");
+				
+				
+				if (firstFile == null)
+				{
+					archiveReader.Dispose();
+					baseStream.Dispose();
+					throw new Exception("No files in archive!");
+				}
+				
+				if (err || this.password == null && archiveReader.Entry.IsEncrypted)
+				{
+					this.password = UserDataManager.Instance.GetData(UserDataType.Password, "Password is required");
+					if (this.password==null)
+					{
+						throw new CancelException("Operation canceled by user");
+					}
+				}
+				
+				break;
+				
 			}
 			
 			mainStream = firstFile;
@@ -146,25 +136,32 @@ public class ImageStream
 		else if ((header[0] == 0x37 && header[1] == 0x7A && header[2] == 0xBC && header[3] == 0xAF && header[4] == 0x27 && header[5] == 0x1C) ||
 				(header[0] == 0x50 && header[1] == 0x4B && header[2] == 0x03 && header[3] == 0x04))
 		{
-
-			baseStream.Position = 0;
-			var options = new ReaderOptions
+			
+			for (int i=0;i<2;i++)
 			{
-				LeaveStreamOpen = true,
-				Password = password,
-			};
-			bool err=false;
-			try
-			{
-				archive = ArchiveFactory.OpenArchive(baseStream, options);
-			}
-			catch
-			{
-				err=true;
-			}
-			if (err || password == null && archive.Entries.Any(e => e.IsEncrypted))
-			{
-				throw new PasswordRequiredException("Password required");
+				baseStream.Position = 0;
+				var options = new ReaderOptions
+				{
+					LeaveStreamOpen = true,
+					Password = this.password,
+				};
+				bool err=false;
+				try
+				{
+					archive = ArchiveFactory.OpenArchive(baseStream, options);
+				}
+				catch
+				{
+					err=true;
+				}
+				if (err || this.password == null && archive.Entries.Any(e => e.IsEncrypted))
+				{
+					this.password = UserDataManager.Instance.GetData(UserDataType.Password, "Password is required");
+					if (this.password==null)
+					{
+						throw new CancelException("Operation canceled by user");
+					}
+				}
 			}
 			
 			IArchiveEntry? firstFile = null;
@@ -269,7 +266,7 @@ public class ImageStream
 	{
 		//Close everything
 		CloseMainStream();
-		ClearPassword.ClearPasswordMemory(password);
+		ClearPassword.ClearPasswordMemory(this.password);
 		if (baseStream!=null)
 		{
 			baseStream.Dispose();

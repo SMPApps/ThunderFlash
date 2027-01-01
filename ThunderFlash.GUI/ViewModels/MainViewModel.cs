@@ -191,8 +191,13 @@ public partial class MainViewModel : ViewModelBase
 			cancelTokenSource = new CancellationTokenSource();
 			
 			var flasher = new Models.Flasher();
-			flasher.GetPassword = this.GetPassword;
-			flasher.ShowWarning = this.ShowWarning;
+			
+			ThunderFlash.Core.UserDataManager.Instance.GetPassword = this.GetPassword;
+			ThunderFlash.Core.UserDataManager.Instance.GetWarning = this.GetWarning;
+			ThunderFlash.Core.UserDataManager.Instance.GetText = this.GetText;
+			ThunderFlash.Core.UserDataManager.Instance.GetPasswordAsync = this.GetPasswordAsync;
+			ThunderFlash.Core.UserDataManager.Instance.GetWarningAsync = this.GetWarningAsync;
+			ThunderFlash.Core.UserDataManager.Instance.GetTextAsync = this.GetTextAsync;
 			
 			(bool error, string errMsg) result = await flasher.flashImageToDevice(ImagePath, SelectedDevice, progressHandler, cancelTokenSource.Token);
 			
@@ -222,7 +227,24 @@ public partial class MainViewModel : ViewModelBase
 		cancelTokenSource.Cancel();
 	}
 	
-	public async Task<string?> GetPassword(string? text = null)
+	
+	public async Task<string?> GetTextAsync(string? text=null)
+	{
+		if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
+			var toplevel = desktop.MainWindow;
+			var textDialog = new ThunderFlash.GUI.Views.InputDialog(text, null);
+			return await textDialog.ShowDialog<string?>(toplevel);
+		}
+		return null;
+	}
+	
+	public string? GetText(string? text=null)
+	{
+		return Dispatcher.UIThread.InvokeAsync(async() => await GetTextAsync(text)).GetAwaiter().GetResult();
+	}
+	
+	public async Task<string?> GetPasswordAsync(string? text = null)
 	{
 		if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
@@ -233,7 +255,12 @@ public partial class MainViewModel : ViewModelBase
 		return null;
 	}
 	
-	public async Task<bool> ShowWarning(string text)
+	public string? GetPassword(string? text=null)
+	{
+		return Dispatcher.UIThread.InvokeAsync(async() => await GetPasswordAsync(text)).GetAwaiter().GetResult();
+	}
+	
+	public async Task<bool> GetWarningAsync(string text)
 	{
 		if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
@@ -243,6 +270,11 @@ public partial class MainViewModel : ViewModelBase
 			return (result==Views.DialogButtonResult.OK);
 		}
 		return false;
+	}
+	
+	public bool GetWarning(string text=null)
+	{
+		return Dispatcher.UIThread.InvokeAsync(async() => await GetWarningAsync(text)).GetAwaiter().GetResult();
 	}
 	
 	

@@ -8,6 +8,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
 
+using ThunderFlash.Core;
 using ThunderFlash.Core.ProcCommunication;
 
 
@@ -77,20 +78,57 @@ public class ProcClient : IClient
 	}
 	
 	
-	public string GetPassword()
+	public string? GetPassword(string text)
 	{
-		Write(new Message(MsgType.PasswordRequired, null, null, null));
+		StopListenCancel();
+		Write(new Message(MsgType.UserDataRequired, null, (UserDataType.Password, text), null));
 		Message msg = Read();
+		StartListenCancel(this.listenCancelTokenSource);
 		if (msg == null)
 		{
-			return "";
+			return null;
 		}
-		if (msg.MsgType == MsgType.Password && msg.Password!=null)
+		if (msg.MsgType == MsgType.UserData && msg.UserData.HasValue)
 		{
-			return msg.Password;
+			return msg.UserData.Value.data;
 		}
-		return "";
+		return null;
 	}
+	
+	public bool GetWarning(string text)
+	{
+		StopListenCancel();
+		Write(new Message(MsgType.UserDataRequired, null, (UserDataType.Warning, text), null));
+		Message msg = Read();
+		StartListenCancel(this.listenCancelTokenSource);
+		if (msg == null)
+		{
+			return false;
+		}
+		if (msg.MsgType == MsgType.UserData && msg.UserData.HasValue)
+		{
+			return msg.UserData.Value.data==(true).ToString();
+		}
+		return false;
+	}
+	
+	public string? GetText(string text)
+	{
+		StopListenCancel();
+		Write(new Message(MsgType.UserDataRequired, null, (UserDataType.Text, text), null));
+		Message msg = Read();
+		StartListenCancel(this.listenCancelTokenSource);
+		if (msg == null)
+		{
+			return null;
+		}
+		if (msg.MsgType == MsgType.UserData && msg.UserData.HasValue)
+		{
+			return msg.UserData.Value.data;
+		}
+		return null;
+	}
+	
 	
 	
 	public void PrintError(string text)
@@ -98,12 +136,6 @@ public class ProcClient : IClient
 		Write(new Message(MsgType.Error, null, null, text));
 	}
 	
-	public bool PrintWarning(string text)
-	{
-		Write(new Message(MsgType.Warning, null, null, text));
-		Message msg = Read();
-		return (msg.MsgType == MsgType.WarningResponse && msg.WarningResponse == true);
-	}
 	
 	public void PrintSuccess(string text)
 	{

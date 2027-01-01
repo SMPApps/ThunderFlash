@@ -12,23 +12,20 @@ public enum MsgType
 {
 	//client -> server
 	Progress,
-	PasswordRequired,
+	UserDataRequired,
 	Success,
 	Error,
-	Warning,
 	
 	//server -> client
-	Password,
-	WarningResponse
+	UserData,
 }
 
 
 public record Message(
 	MsgType MsgType,
 	(string operation, int percent)? Progress = null,
-	string? Password = null,
-	string? Text = null,
-	bool? WarningResponse = null
+	(UserDataType type, string? data)? UserData = null,
+	string? Text = null
 );
 
 

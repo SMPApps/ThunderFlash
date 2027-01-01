@@ -10,28 +10,10 @@ using System.Security.Cryptography;
 namespace ThunderFlash.Core;
 
 
-public class CancelException : Exception
-{
-	public CancelException()
-	{
-	}
-	
-	public CancelException(string msg)
-		: base(msg)
-	{
-	}
-	
-	public CancelException(string msg, Exception innerException)
-		: base(msg, innerException)
-	{
-	}
-}
-
-
 public class FlashImage
 {
 	
-	public static void flashImageToDevice(string imagePath, Device device, IProgress<(int percent, string operation)> progress, CancellationToken cancelToken, string? imagePassword=null)
+	public static void flashImageToDevice(string imagePath, Device device, IProgress<(int percent, string operation)> progress, CancellationToken cancelToken)
 	{
 		if (!File.Exists(imagePath) && !WebImage.IsUrlValid(imagePath))
 		{
@@ -50,7 +32,7 @@ public class FlashImage
 		byte[] buffer = new byte[bufferSize];
 		
 		
-		ImageStream imageStream = new ImageStream(imagePath, progress, cancelToken, imagePassword);
+		ImageStream imageStream = new ImageStream(imagePath, progress, cancelToken);
 		
 		if (device.Size < imageStream.TotalBytes)
 		{
