@@ -195,9 +195,6 @@ public partial class MainViewModel : ViewModelBase
 			ThunderFlash.Core.UserDataManager.Instance.GetPassword = this.GetPassword;
 			ThunderFlash.Core.UserDataManager.Instance.GetWarning = this.GetWarning;
 			ThunderFlash.Core.UserDataManager.Instance.GetText = this.GetText;
-			ThunderFlash.Core.UserDataManager.Instance.GetPasswordAsync = this.GetPasswordAsync;
-			ThunderFlash.Core.UserDataManager.Instance.GetWarningAsync = this.GetWarningAsync;
-			ThunderFlash.Core.UserDataManager.Instance.GetTextAsync = this.GetTextAsync;
 			
 			(bool error, string errMsg) result = await flasher.flashImageToDevice(ImagePath, SelectedDevice, progressHandler, cancelTokenSource.Token);
 			
@@ -228,54 +225,47 @@ public partial class MainViewModel : ViewModelBase
 	}
 	
 	
-	public async Task<string?> GetTextAsync(string? text=null)
+	public string? GetText(string? text = null)
 	{
-		if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-        {
-			var toplevel = desktop.MainWindow;
-			var textDialog = new ThunderFlash.GUI.Views.InputDialog(text, null);
-			return await textDialog.ShowDialog<string?>(toplevel);
-		}
-		return null;
-	}
-	
-	public string? GetText(string? text=null)
-	{
-		return Dispatcher.UIThread.InvokeAsync(async() => await GetTextAsync(text)).GetAwaiter().GetResult();
-	}
-	
-	public async Task<string?> GetPasswordAsync(string? text = null)
-	{
-		if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-        {
-			var toplevel = desktop.MainWindow;
-			var passwordDialog = new ThunderFlash.GUI.Views.PasswordDialog(text);
-			return await passwordDialog.ShowDialog<string?>(toplevel);
-		}
-		return null;
+		return Dispatcher.UIThread.InvokeAsync(async () =>
+		{
+			if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop && desktop.MainWindow is not null)
+			{
+				var toplevel = desktop.MainWindow;
+				var textDialog = new ThunderFlash.GUI.Views.InputDialog(text, null);
+				return await textDialog.ShowDialog<string?>(toplevel);
+			}
+			return null;
+		}).GetAwaiter().GetResult();
 	}
 	
 	public string? GetPassword(string? text=null)
 	{
-		return Dispatcher.UIThread.InvokeAsync(async() => await GetPasswordAsync(text)).GetAwaiter().GetResult();
+		return Dispatcher.UIThread.InvokeAsync(async() =>
+		{
+			if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+			{
+				var toplevel = desktop.MainWindow;
+				var passwordDialog = new ThunderFlash.GUI.Views.PasswordDialog(text);
+				return await passwordDialog.ShowDialog<string?>(toplevel);
+			}
+			return null;
+		}).GetAwaiter().GetResult();
 	}
 	
-	public async Task<bool> GetWarningAsync(string text)
+	public bool GetWarning(string? text=null)
 	{
-		if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-        {
-			var toplevel = desktop.MainWindow;
-			var warningDialog = new ThunderFlash.GUI.Views.InfoWarnErrDialog(Views.DialogType.Warning, text);
-			var result =  await warningDialog.ShowDialog<Views.DialogButtonResult>(toplevel);
-			return (result==Views.DialogButtonResult.OK);
-		}
-		return false;
+		return Dispatcher.UIThread.InvokeAsync(async() =>
+		{
+			if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+			{
+				var toplevel = desktop.MainWindow;
+				var warningDialog = new ThunderFlash.GUI.Views.InfoWarnErrDialog(Views.DialogType.Warning, text);
+				var result =  await warningDialog.ShowDialog<Views.DialogButtonResult>(toplevel);
+				return (result==Views.DialogButtonResult.OK);
+			}
+			return false;
+		}).GetAwaiter().GetResult();
 	}
-	
-	public bool GetWarning(string text=null)
-	{
-		return Dispatcher.UIThread.InvokeAsync(async() => await GetWarningAsync(text)).GetAwaiter().GetResult();
-	}
-	
 	
 }

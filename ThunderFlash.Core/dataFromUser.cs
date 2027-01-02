@@ -21,11 +21,8 @@ public class UserDataManager
     public static UserDataManager Instance => _instance.Value;
 	
 	public Func<string?, string?>? GetText { get; set; }
-	public Func<string?, Task<string?>>? GetTextAsync { get; set; }
 	public Func<string?, string?>? GetPassword { get; set; }
-	public Func<string?, Task<string?>>? GetPasswordAsync { get; set; }
 	public Func<string?, bool>? GetWarning { get; set; }
-	public Func<string?, Task<bool>>? GetWarningAsync { get; set; }
 	
 	public string? GetData(UserDataType type, string guiText)
 	{
@@ -55,33 +52,6 @@ public class UserDataManager
 		return null;
 	}
 	
-	public async Task<string?> GetDataAsync(UserDataType type, string guiText)
-	{
-		switch (type)
-		{
-			case UserDataType.Text:
-				if (GetTextAsync!=null)
-				{
-					return await GetTextAsync(guiText);
-				}
-				break;
-			
-			case UserDataType.Password:
-				if (GetPasswordAsync!=null)
-				{
-					return await GetPasswordAsync(guiText);
-				}
-				break;
-				
-			case UserDataType.Warning:
-				if (GetWarningAsync!=null)
-				{
-					return (await GetWarningAsync(guiText)).ToString();
-				}
-				break;
-		}
-		return null;
-	}
 }
 
 

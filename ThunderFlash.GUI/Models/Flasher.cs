@@ -7,8 +7,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Runtime.InteropServices;
 
-using Avalonia.Threading;
-
 using ThunderFlash.Core.ProcCommunication;
 
 namespace ThunderFlash.GUI.Models;
@@ -75,7 +73,7 @@ public class Flasher
 								case MsgType.UserDataRequired:
 									if (clientMsg.UserData.HasValue)
 									{
-										string? data = await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync<string?>(() => ThunderFlash.Core.UserDataManager.Instance.GetDataAsync(clientMsg.UserData.Value.type, clientMsg.UserData.Value.data));
+										string? data = ThunderFlash.Core.UserDataManager.Instance.GetData(clientMsg.UserData.Value.type, clientMsg.UserData.Value.data);
 										await procServer.Write(new Message(MsgType.UserData, null, (clientMsg.UserData.Value.type, data)));
 									}
 									break;
