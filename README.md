@@ -27,7 +27,7 @@ winget install SMPApps.ThunderFlash
 
 ### Linux (Snapcraft)
 > [!WARNING]
-> Application is still not avaible in store due to waiting for human review.
+> Application is still not available in store due to waiting for human review.
 
 Bash:
 ```
@@ -66,7 +66,7 @@ git clone https://github.com/SMPApps/ThunderFlash
 dotnet publish -c Release -r [win/linux]-x64 --self-contained true -p:PublishSingleFile=true -o ./publish/[win/linux]-x64
 ```
  - Rename ThunderFlash.GUI main executable to thunderflashgui[.exe] and copy all build files to one folder.
- - Make sure ThunderFlash.CLI main exetublane name is thunderflash[.exe]
+ - Make sure ThunderFlash.CLI main executable name is thunderflash[.exe]
 
 
 ## Usage
